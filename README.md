@@ -25,7 +25,7 @@ A nyers `online_retail_II` állomány betöltése után az alábbi adatminőség
 ### 2. Relációs séma (ER Diagram)
 A megtisztított állományt normalizált dimenzió- és ténytáblákba rendeztem (`countries`, `customers`, `products`, `orders`, `orderitems`) idegen kulcsos kapcsolatokkal. A riportolás és az adatok ellenőrzésének támogatására előkészített SQL nézeteket (`v_customer_rfm`, `v_order_details`, `v_sales_by_country`, `v_product_performance`) hoztam létre:
 
-![Adatbázis ER Diagram](assets/ER_DIAGRAM.jpg)
+![Adatbázis ER Diagram](assets/ER%20DIAGRAM.jpg)
 
 ---
 
