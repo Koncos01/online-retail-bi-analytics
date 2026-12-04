@@ -1,0 +1,149 @@
+DATETABLE =
+38
+var startdate = min(Fact_orderitems[InvoiceDate])
+var enddate = max(Fact_orderitems[InvoiceDate])
+RETURN
+ADDCOLUMNS(
+CALENDAR(startdate, enddate),
+"Year", YEAR([Date]),
+"MonthYear", FORMAT([Date], "mmm yyyy"),
+"Month_number", MONTH([Date]),
+"Month_name", FORMAT([Date], "mmmm"),
+"Weekday_num", WEEKDAY([DATE], 2),
+"Weekday_name", FORMAT([DATE], "dddd"),
+"Quarter", "Q" & QUARTER([Date]),
+"IsWeekend", IF(WEEKDAY([Date], 2) > 5, TRUE, FALSE),
+"QuarterYear", "Q" & QUARTER([Date]) & " " & YEAR([Date]),
+"MonthYearSort", YEAR([Date]) * 100 + MONTH([Date])
+)
+Meas_ Country revenue % =
+var allrevenue = CALCULATE(
+[Meas_Total Revenue], ALL(Dim_Customers[Country])
+)
+RETURN
+DIVIDE([Meas_Total Revenue], allrevenue, 0)
+Meas_ Customer rank =
+RANKX(
+ALL(Dim_Customers),
+_Measures[Meas_Total Revenue],
+, desc, Dense)
+Meas_ Export Revenue =
+CALCULATE(
+[Meas_Total Revenue],
+Dim_Customers[Country] <> "United Kingdom")
+Meas_ Export Revenue % =
+var allrevenue = CALCULATE(
+[Meas_Total Revenue], ALL(Dim_Customers[Country])
+)
+RETURN
+DIVIDE([Meas_ Export Revenue], allrevenue, 0)
+Meas_ Frequency =
+CALCULATE(
+DISTINCTCOUNT(Fact_orderitems[InvoiceNo]),
+All(DATETABLE[DATE])
+)
+Meas_ Monetary =
+
+CALCULATE(
+[Meas_Total Revenue],
+ALL(DATETABLE[Date]))
+Meas_ Monthly Change =
+VAR Actual = [Meas_Total Revenue]
+VAR Last =
+CALCULATE(
+[Meas_Total Revenue],
+DATEADD('DATETABLE'[Date], -1, MONTH)
+)
+RETURN
+IF(NOT ISBLANK(Last), Actual - Last)
+Meas_Recency days =
+Datediff(
+CALCULATE(
+MAX(Fact_orderitems[InvoiceDate]),
+ALL(DATETABLE)),
+MAX(DATETABLE[Date]), DAY
+Meas_Revenue MTD =
+TotalMTD([Meas_Total Revenue],
+DATETABLE[DATE])
+Meas_Revenue Prior Year =
+Calculate(
+[Meas_Total Revenue],
+SAMEPERIODLASTYEAR(DATETABLE[DATE])
+Meas_Total Customers =
+DISTINCTCOUNT(Fact_orderitems[CustomerID])
+Meas_Total Orders =
+CALCULATE(distinctcount(Fact_orderitems[InvoiceNo]),
+Dim_Products[IS_PRODUCT] = 1
+)
+Meas_Total Revenue =
+SUMX(
+Fact_orderitems,
+Fact_orderitems[Quantity] * Fact_orderitems[UnitPrice])
+RFM Segmentation =
+var _r = [Meas_Recency days]
+var _f = [Meas_ Frequency]
+var _m = [Meas_ Monetary]
+var avg_spend = DIVIDE(
+CALCULATE([Meas_Total Revenue],
+ALL(Dim_Customers), ALL(DATETABLE)
+
+),
+CALCULATE(
+[Meas_Total Orders],
+ALL(DATETABLE), ALL(Dim_Customers)
+),
+0)
+var treshold = avg_spend * 10
+RETURN
+SWITCH(
+TRUE(),
+_r <= 30 && _f >= 5 && _m >= treshold, "Kulcsvásárló",
+_r <= 60 && _f >= 3, "Hűséges vásárló",
+_r > 180 && _m >= treshold, "Veszélyben lévő kulcsvásárló",
+_r > 180, "Elveszített vásárló",
+"Átlagos vásárló")
+ABC_Category =
+VAR _cumulative = Dim_Products[Cumulative]
+VAR _total = CALCULATE(SUM(Dim_Products[Revenue]), FILTER(ALL(Dim_Products), Dim_Products[IS_PRODUCT]
+= 1)
+)
+VAR _own_share = DIVIDE(Dim_Products[Revenue], _total)
+VAR _previous_cumulative = _cumulative - _own_share
+RETURN
+SWITCH(
+TRUE(),
+ISBLANK(_cumulative), BLANK(),
+_previous_cumulative < 0.8, "A besorolás",
+_previous_cumulative < 0.95, "B besorolás",
+"C besorolás"
+)
+Cumulative =
+VAR _rev = Dim_Products[Revenue]
+VAR _total = CALCULATE(SUM(Dim_Products[Revenue]), FILTER(ALL(Dim_Products), Dim_Products[IS_PRODUCT]
+= 1)
+)
+VAR _cumulative =
+SUMX(
+FILTER(
+ALL(Dim_Products[StockCode], Dim_Products[Revenue]),
+Dim_Products[Revenue] >= _rev
+),
+Dim_Products[Revenue]
+)
+RETURN
+IF(ISBLANK(_rev), BLANK(), DIVIDE(_cumulative, _total))
+Product_Rank =
+VAR _rev = CALCULATE([Meas_Total Revenue])
+
+RETURN
+IF(
+ISBLANK(_rev),
+BLANK(),
+RANKX(
+FILTER(ALL(Dim_Products), Dim_Products[IS_PRODUCT] = 1),
+CALCULATE([Meas_Total Revenue]),
+,
+DESC,
+Dense
+)
+)
