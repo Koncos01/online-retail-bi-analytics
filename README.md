@@ -8,7 +8,7 @@ A projekt egy több mint 800 000 tranzakciós rekordot tartalmazó e-kereskedelm
 ---
 
 ## Technológiák és eszközök
-* **MySQL 8.0:** Tömeges adatbetöltés (`LOAD DATA INFILE`), adatvalidáció és tisztítás, 3NF relációs séma tervezése (elsődleges és idegen kulcsok), analitikai nézetek (`VIEW`) és ablakfüggvények (`NTILE`).
+* **MySQL:** Tömeges adatbetöltés (`LOAD DATA INFILE`), adatvalidáció és tisztítás, 3NF relációs séma tervezése (elsődleges és idegen kulcsok), analitikai nézetek (`VIEW`) és ablakfüggvények (`NTILE`).
 * **Power BI & Power Query (M):** Csillagséma alapú adatmodellezés, dinamikus dátumtábla (`CALENDAR`), könyvjelzők és oldalak közötti szűrések.
 * **DAX:** Időintelligencia függvények (`SAMEPERIODLASTYEAR`, `TOTALMTD`, `DATEADD`), dinamikus RFM vevőszegmentáció, Pareto-elvű ABC termékkategorizálás és rangsorolás (`RANKX`).
 
